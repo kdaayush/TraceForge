@@ -1,0 +1,20 @@
+# Environment & secret files
+.env
+.env.*
+!.env.example
+*.local
+*.secret
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+application-local.properties
+application-secrets.properties
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# OS / Editor
+.DS_Store
+Thumbs.db

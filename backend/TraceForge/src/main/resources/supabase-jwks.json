@@ -1,0 +1,16 @@
+{
+  "keys": [
+    {
+      "x": "cH3vXjdBUAv8RO2RyNIXO6gMuAUi0xE8c1-bL8OF4fs",
+      "y": "3N8XXYX7SDvdcHByhqbw93MW_HpAn8zWV4GeI0A2NmE",
+      "alg": "ES256",
+      "crv": "P-256",
+      "ext": true,
+      "kid": "89f5d9a8-d48a-4d89-a22a-15b78b05bf4e",
+      "kty": "EC",
+      "key_ops": [
+        "verify"
+      ]
+    }
+  ]
+}

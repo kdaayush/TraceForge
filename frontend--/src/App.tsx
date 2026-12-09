@@ -1,5 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
+import type { Session } from "@supabase/supabase-js";
+import axios from "axios";
 import { Navbar } from "./components/Navbar";
+import { AuthPage } from "./components/AuthPage";
 import { BackendOfflineBanner } from "./components/BackendOfflineBanner";
 import { ToastContainer } from "./components/ToastContainer";
 import type { ToastMessage } from "./components/ToastContainer";
@@ -8,6 +11,7 @@ import { MonitorsPage } from "./components/MonitorsPage";
 import { IncidentsPage } from "./components/IncidentsPage";
 import { CreateMonitorModal } from "./components/CreateMonitorModal";
 import { AnalyticsModal } from "./components/AnalyticsModal";
+import { supabase, signOut } from "./supabaseClient";
 
 import type {
   Monitor,
@@ -31,6 +35,8 @@ import {
 } from "./services/api";
 
 export function App() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(() => Boolean(supabase));
   const [currentView, setCurrentView] = useState<"dashboard" | "monitors" | "incidents">("dashboard");
 
   // Core backend data states
@@ -66,25 +72,96 @@ export function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
+  // Restore Supabase session & subscribe to auth state changes
+  useEffect(() => {
+    if (!supabase) {
+      return;
+    }
+
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      if (data.session?.access_token) {
+        localStorage.setItem("supabase_token", data.session.access_token);
+      } else {
+        localStorage.removeItem("supabase_token");
+      }
+      setSession(data.session ?? null);
+      setAuthLoading(false);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (nextSession?.access_token) {
+        localStorage.setItem("supabase_token", nextSession.access_token);
+      } else {
+        localStorage.removeItem("supabase_token");
+      }
+      setSession(nextSession ?? null);
+    });
+
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      setSession(null);
+      setMonitors([]);
+      setIncidents([]);
+      setAlertChannels([]);
+      setLatestCheckResults({});
+    } catch {
+      addToast({
+        type: "error",
+        title: "Sign Out Error",
+        message: "Failed to clear Supabase session cleanly.",
+      });
+    }
+  };
+
   // Fetch all core system data
   const loadAllData = useCallback(async (showToast = false) => {
+    if (!session) return;
+
     try {
       setRefreshing(true);
-      const [monitorsData, incidentsData, channelsData] = await Promise.all([
-        getMonitors().catch(() => null),
-        getIncidents().catch(() => null),
-        getAlertChannels().catch(() => null),
+      const [monitorsRes, incidentsRes, channelsRes] = await Promise.allSettled([
+        getMonitors(),
+        getIncidents(),
+        getAlertChannels(),
       ]);
 
-      if (monitorsData === null && incidentsData === null && channelsData === null) {
+      const results = [monitorsRes, incidentsRes, channelsRes];
+      const allRejected = results.every((r) => r.status === "rejected");
+      const hasUnauthorized = results.some(
+        (r) =>
+          r.status === "rejected" &&
+          axios.isAxiosError(r.reason) &&
+          r.reason.response?.status === 401
+      );
+
+      if (hasUnauthorized) {
+        setIsBackendConnected(true);
+        addToast({
+          type: "error",
+          title: "Authentication Rejected",
+          message: "Spring Boot rejected your Supabase JWT (401). Please sign in again.",
+        });
+        return;
+      }
+
+      if (allRejected) {
         setIsBackendConnected(false);
         return;
       }
 
       setIsBackendConnected(true);
-      if (monitorsData) setMonitors(monitorsData);
-      if (incidentsData) setIncidents(incidentsData);
-      if (channelsData) setAlertChannels(channelsData);
+      if (monitorsRes.status === "fulfilled") setMonitors(monitorsRes.value);
+      if (incidentsRes.status === "fulfilled") setIncidents(incidentsRes.value);
+      if (channelsRes.status === "fulfilled") setAlertChannels(channelsRes.value);
 
       if (showToast) {
         addToast({
@@ -98,16 +175,17 @@ export function App() {
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [session]);
 
-  // Initial fetch and 30s background poll
+  // Initial fetch and 30s background poll once authenticated
   useEffect(() => {
+    if (!session) return;
     loadAllData();
     const interval = setInterval(() => {
       loadAllData();
     }, 30000);
     return () => clearInterval(interval);
-  }, [loadAllData]);
+  }, [session, loadAllData]);
 
   // Run instant check handler
   const handleRunCheck = async (monitorId: string, monitorName: string) => {
@@ -235,6 +313,24 @@ export function App() {
 
   const openIncidentsCount = incidents.filter((i) => i.status === "OPEN").length;
 
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#030303] text-zinc-300 flex items-center justify-center font-mono text-xs tracking-widest uppercase">
+        Initializing TraceForge Session...
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <AuthPage
+        onAuthSuccess={(nextSession) => {
+          setSession(nextSession);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#030303] text-zinc-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
       {/* Top Cyber Navigation Bar */}
@@ -246,6 +342,8 @@ export function App() {
         isBackendConnected={isBackendConnected}
         onRefresh={() => loadAllData(true)}
         refreshing={refreshing}
+        userEmail={session.user?.email ?? null}
+        onSignOut={handleSignOut}
       />
 
       {/* Main Container */}

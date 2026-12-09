@@ -5,7 +5,9 @@ import {
   AlertTriangle, 
   Radio, 
   Terminal, 
-  RefreshCw 
+  RefreshCw,
+  LogOut,
+  UserCheck
 } from "lucide-react";
 
 interface NavbarProps {
@@ -16,6 +18,8 @@ interface NavbarProps {
   isBackendConnected: boolean;
   onRefresh: () => void;
   refreshing: boolean;
+  userEmail?: string | null;
+  onSignOut?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -26,6 +30,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   isBackendConnected,
   onRefresh,
   refreshing,
+  userEmail,
+  onSignOut,
 }) => {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-zinc-800/80 bg-[#030303]/85 backdrop-blur-md">
@@ -136,6 +142,26 @@ export const Navbar: React.FC<NavbarProps> = ({
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-cyan-400" : ""}`} />
               <span className="hidden sm:inline">SYNC</span>
             </button>
+
+            {userEmail && (
+              <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-900/80 border border-zinc-800 text-xs font-mono text-zinc-300 max-w-[190px]">
+                <UserCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                <span className="truncate" title={userEmail}>
+                  {userEmail}
+                </span>
+              </div>
+            )}
+
+            {onSignOut && (
+              <button
+                onClick={onSignOut}
+                title="Sign out"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-zinc-900 border border-zinc-800 hover:border-rose-500/50 text-zinc-300 hover:text-rose-400 transition text-xs font-mono"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">SIGN OUT</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
