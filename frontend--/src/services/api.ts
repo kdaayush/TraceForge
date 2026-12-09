@@ -1,11 +1,25 @@
 import axios from "axios";
 
-export const API_BASE_URL = "http://localhost:8080/api/v1";
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1";
+
+  const credentials = btoa("admin:traceforge2026");
+
+const response = await fetch("http://localhost:8080/api/v1/monitors", {
+  headers: {
+    "Authorization": `Basic ${credentials}`,
+    "Content-Type": "application/json"
+  }
+});
+const API_USERNAME = import.meta.env.VITE_API_USERNAME || "admin";
+const API_PASSWORD = import.meta.env.VITE_API_PASSWORD || "traceforge2026";
+const BASIC_AUTH_HEADER = `Basic ${btoa(`${API_USERNAME}:${API_PASSWORD}`)}`;
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
+    Authorization: BASIC_AUTH_HEADER,
   },
   timeout: 10000,
 });

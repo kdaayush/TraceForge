@@ -126,7 +126,7 @@ export function App() {
         type: isSuccess ? "success" : "error",
         title: `Check: ${monitorName}`,
         message: isSuccess
-          ? `Status 200 OK — Probe executed in ${result.latencyMs}ms`
+          ? `Status ${result.httpStatusCode ?? 200} OK — Probe executed in ${result.latencyMs}ms`
           : `Probe failed: ${result.errorMessage || `HTTP ${result.httpStatusCode || "Error"}`}`,
         meta: {
           outcome: result.outcome,

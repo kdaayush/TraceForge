@@ -239,7 +239,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               const latest = latestCheckResults[m.id];
               const isChecking = checkingMap[m.id];
               const isHealthy = latest?.outcome === "SUCCESS";
-              const isFailing = latest?.outcome === "FAILED";
+              const isFailing = latest !== undefined && latest.outcome !== "SUCCESS";
               const hasRun = !!latest;
 
               return (

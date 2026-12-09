@@ -127,9 +127,7 @@ export const CreateMonitorModal: React.FC<CreateMonitorModalProps> = ({
                 >
                   <option value="GET">GET</option>
                   <option value="POST">POST</option>
-                  <option value="PUT">PUT</option>
                   <option value="HEAD">HEAD</option>
-                  <option value="DELETE">DELETE</option>
                 </select>
               </div>
 
@@ -157,14 +155,14 @@ export const CreateMonitorModal: React.FC<CreateMonitorModalProps> = ({
                 </label>
                 <input
                   type="number"
-                  min="5"
+                  min="30"
                   max="86400"
                   required
                   value={intervalSeconds}
-                  onChange={(e) => setIntervalSeconds(Math.max(5, Number(e.target.value)))}
+                  onChange={(e) => setIntervalSeconds(Math.max(30, Number(e.target.value)))}
                   className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 focus:border-cyan-400 focus:outline-none text-white font-mono text-sm"
                 />
-                <span className="text-[10px] text-zinc-500 font-mono">e.g. 60s probe</span>
+                <span className="text-[10px] text-zinc-500 font-mono">Min: 30s (e.g. 60s)</span>
               </div>
 
               <div>
@@ -174,15 +172,15 @@ export const CreateMonitorModal: React.FC<CreateMonitorModalProps> = ({
                 </label>
                 <input
                   type="number"
-                  min="500"
+                  min="1000"
                   max="60000"
                   step="500"
                   required
                   value={timeoutMs}
-                  onChange={(e) => setTimeoutMs(Math.max(500, Number(e.target.value)))}
+                  onChange={(e) => setTimeoutMs(Math.max(1000, Number(e.target.value)))}
                   className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 focus:border-cyan-400 focus:outline-none text-white font-mono text-sm"
                 />
-                <span className="text-[10px] text-zinc-500 font-mono">Max: 60000ms</span>
+                <span className="text-[10px] text-zinc-500 font-mono">1000ms - 60000ms</span>
               </div>
 
               <div>

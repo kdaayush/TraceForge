@@ -33,7 +33,7 @@ export const BackendOfflineBanner: React.FC<BackendOfflineBannerProps> = ({
               </code>
             </p>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Make sure your backend application is running (<code className="text-zinc-300">./mvnw spring-boot:run</code> on port 8080).
+              Make sure your backend application is running (<code className="text-zinc-300">.\gradlew.bat bootRun</code> on port 8080).
             </p>
           </div>
         </div>

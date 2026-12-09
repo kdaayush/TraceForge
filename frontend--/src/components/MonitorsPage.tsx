@@ -50,7 +50,7 @@ export const MonitorsPage: React.FC<MonitorsPageProps> = ({
     if (filterStatus === "HEALTHY") {
       matchesStatus = check?.outcome === "SUCCESS";
     } else if (filterStatus === "FAILING") {
-      matchesStatus = check?.outcome === "FAILED";
+      matchesStatus = check !== undefined && check.outcome !== "SUCCESS";
     } else if (filterStatus === "PAUSED") {
       matchesStatus = !m.enabled;
     }
@@ -105,8 +105,7 @@ export const MonitorsPage: React.FC<MonitorsPageProps> = ({
             <option value="ALL">ALL METHODS</option>
             <option value="GET">GET</option>
             <option value="POST">POST</option>
-            <option value="PUT">PUT</option>
-            <option value="DELETE">DELETE</option>
+            <option value="HEAD">HEAD</option>
           </select>
 
           <select
@@ -151,7 +150,7 @@ export const MonitorsPage: React.FC<MonitorsPageProps> = ({
                 const check = latestCheckResults[m.id];
                 const isChecking = checkingMap[m.id];
                 const isSuccess = check?.outcome === "SUCCESS";
-                const isFailure = check?.outcome === "FAILED";
+                const isFailure = check !== undefined && check.outcome !== "SUCCESS";
 
                 return (
                   <tr
