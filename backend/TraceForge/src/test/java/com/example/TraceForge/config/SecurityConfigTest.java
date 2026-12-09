@@ -133,10 +133,18 @@ class SecurityConfigTest {
                 .withUserConfiguration(SecurityConfig.class, CorsConfig.class)
                 .withPropertyValues(
                         "spring.security.oauth2.resourceserver.jwt.issuer-uri=" + ISSUER_URI,
-                        "spring.security.oauth2.resourceserver.jwt.jwk-set-uri=classpath:supabase-jwks.json"
+                        "spring.security.oauth2.resourceserver.jwt.jwk-set-uri=classpath:supabase-jwks.json",
+                        "cors.allowed-origin-patterns=https://traceforge.example.com, https://*.vercel.app"
                 )
                 .run(context -> {
                     assertNotNull(context.getBean(JwtDecoder.class));
+                    var corsSource = context.getBean(org.springframework.web.cors.UrlBasedCorsConfigurationSource.class);
+                    var corsConfig = corsSource.getCorsConfigurations().get("/**");
+                    assertNotNull(corsConfig);
+                    assertEquals(
+                            java.util.List.of("https://traceforge.example.com", "https://*.vercel.app"),
+                            corsConfig.getAllowedOriginPatterns()
+                    );
                 });
     }
 

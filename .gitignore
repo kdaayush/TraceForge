@@ -15,6 +15,10 @@ application-secrets.properties
 # TypeScript build cache
 *.tsbuildinfo
 
+# Local agent skill files
+.agents/
+skills-lock.json
+
 # OS / Editor
 .DS_Store
 Thumbs.db
